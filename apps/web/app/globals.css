@@ -1077,16 +1077,57 @@
   }
 }
 
+/* Workspace palette: name tokens for their purpose, not their hue.
+   @theme exposes each role to Tailwind (bg-workspace-panel, ring-workspace-focus, etc.). */
+@theme {
+  --color-workspace: #f0f0f0;
+  --color-workspace-panel: #fff;
+  --color-workspace-card: var(--color-workspace-panel);
+  --color-workspace-text: #000;
+  --color-workspace-secondary: #595959;
+  --color-workspace-muted: #737373;
+  --color-workspace-divider: #d4d4d4;
+  --color-workspace-outline: transparent;
+  --color-workspace-outline-hover: transparent;
+  --color-workspace-hover: rgb(0 0 0 / 7.5%);
+  --color-workspace-selection: #ff6846;
+  --color-workspace-focus: var(--color-workspace-selection);
+  --color-workspace-grid: #b8b8b8;
+  --color-workspace-connector: #a3a3a3;
+  --shadow-workspace-card: 0 12px 32px rgb(0 0 0 / 9%);
+  --shadow-workspace-window: 0 20px 60px rgb(0 0 0 / 34%);
+  --shadow-workspace-selected: inset 0 0 10px color-mix(in srgb, var(--color-workspace-selection) 12%, transparent), 0 0 28px color-mix(in srgb, var(--color-workspace-selection) 18%, transparent);
+}
+
+@layer base {
+  .dark {
+    --color-workspace: #171717;
+    --color-workspace-panel: #1a1a1a;
+    --color-workspace-card: #1e1e1e;
+    --color-workspace-text: #f5f3ef;
+    --color-workspace-secondary: #b5b3af;
+    --color-workspace-muted: #999795;
+    --color-workspace-divider: #2c2c2c;
+    --color-workspace-outline: var(--color-workspace-divider);
+    --color-workspace-outline-hover: #585858;
+    --color-workspace-hover: rgb(255 255 255 / 7.5%);
+    --color-workspace-grid: #2c2c2c;
+    --color-workspace-connector: #585858;
+    --shadow-workspace-card: 0 12px 32px rgb(0 0 0 / 28%);
+    --shadow-workspace-selected: 0 0 20px color-mix(in srgb, var(--color-workspace-selection) 10%, transparent);
+  }
+}
+
 /* Interactive canvas and document windows */
 @layer components {
   .canvas {
-    @apply flex h-svh flex-col overflow-hidden bg-[#f0f0f0] text-black dark:bg-[#131313] dark:text-[#ebebe7];
+    @apply flex h-svh flex-col overflow-hidden bg-workspace text-workspace-text;
   }
   .canvas-viewport {
     @apply relative flex-1 cursor-grab touch-none overflow-hidden overscroll-none active:cursor-grabbing;
   }
   .canvas-grid {
-    @apply pointer-events-none absolute inset-0 bg-[radial-gradient(circle,#b8b8b8_1px,transparent_1px)] transition-opacity dark:bg-[radial-gradient(circle,#353632_1px,transparent_1px)];
+    @apply pointer-events-none absolute inset-0 bg-[radial-gradient(circle,var(--color-workspace-grid)_1px,transparent_1px)] transition-opacity;
   }
   .canvas-world {
     @apply absolute left-0 top-0 origin-top-left opacity-0 data-[ready=true]:opacity-100 data-[animate=true]:transition-transform data-[animate=true]:duration-[250ms] data-[animate=true]:ease-out motion-reduce:transition-none;
@@ -1095,40 +1136,44 @@
     @apply absolute inset-0;
   }
   .canvas-edge-horizontal {
-    @apply absolute h-px bg-[repeating-linear-gradient(to_right,#a3a3a3_0_2px,transparent_2px_5px)] transition-[top,left,width] ease-linear motion-reduce:transition-none dark:bg-[repeating-linear-gradient(to_right,#565753_0_2px,transparent_2px_5px)];
+    @apply absolute h-px bg-[repeating-linear-gradient(to_right,var(--color-workspace-connector)_0_2px,transparent_2px_5px)] transition-[top,left,width,opacity] ease-linear data-[concealed=true]:opacity-0 motion-reduce:transition-none;
   }
   .canvas-edge-vertical {
-    @apply absolute w-px bg-[repeating-linear-gradient(to_bottom,#a3a3a3_0_2px,transparent_2px_5px)] data-[concealed=true]:opacity-0 dark:bg-[repeating-linear-gradient(to_bottom,#565753_0_2px,transparent_2px_5px)];
-  }
-  .canvas-edge-branch {
-    @apply absolute h-px bg-[repeating-linear-gradient(to_right,#a3a3a3_0_2px,transparent_2px_5px)] transition-[top,left,width] ease-linear data-[concealed=true]:opacity-0 motion-reduce:transition-none dark:bg-[repeating-linear-gradient(to_right,#565753_0_2px,transparent_2px_5px)];
+    @apply absolute w-px bg-[repeating-linear-gradient(to_bottom,var(--color-workspace-connector)_0_2px,transparent_2px_5px)] transition-opacity ease-linear data-[concealed=true]:opacity-0 motion-reduce:transition-none;
   }
   .canvas-node {
-    @apply absolute left-0 top-0 flex h-30 cursor-pointer flex-col justify-between border border-transparent bg-white p-4 text-left text-[16px] shadow-[0_12px_32px_rgba(0,0,0,0.09)] transition-transform ease-linear will-change-transform focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-[#ff6846] data-[concealed=true]:pointer-events-none data-[selected=true]:border-[#ff6846] data-[selected=true]:hover:border-[#ff6846] data-[concealed=true]:opacity-0 data-[selected=true]:shadow-[inset_0_0_10px_rgba(255,104,70,0.12),0_0_28px_rgba(255,104,70,0.18)] motion-reduce:transition-none dark:border-neutral-600 dark:bg-[#1e1f1d] dark:shadow-[0_12px_32px_rgba(0,0,0,0.36)] dark:hover:border-neutral-400 dark:data-[selected=true]:shadow-[0_0_28px_rgba(255,104,70,0.18)];
+    @apply absolute left-0 top-0 flex h-30 cursor-pointer flex-col justify-between border border-workspace-outline bg-workspace-card p-4 text-left text-[16px] shadow-workspace-card transition-[transform,opacity] ease-linear will-change-transform hover:border-workspace-outline-hover focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-workspace-focus data-[concealed=true]:pointer-events-none data-[concealed=true]:opacity-0 data-[selected=true]:border-workspace-selection data-[selected=true]:hover:border-workspace-selection data-[selected=true]:shadow-workspace-selected motion-reduce:transition-none;
+  }
+  @starting-style {
+    .canvas-edge-horizontal,
+    .canvas-edge-vertical,
+    .canvas-node {
+      @apply opacity-0;
+    }
   }
   .canvas-node-icon {
-    @apply pointer-events-none absolute right-4 top-5 size-4 opacity-50;
+    @apply pointer-events-none absolute right-4 top-5 size-4 text-workspace-muted;
   }
   .canvas-node-parent {
-    @apply flex justify-between gap-4 opacity-[0.55];
+    @apply flex justify-between gap-4 text-workspace-muted;
   }
   .canvas-node-name {
     @apply block font-normal;
   }
   .canvas-node-summary {
-    @apply flex justify-between gap-4 opacity-[0.65];
+    @apply flex justify-between gap-4 text-workspace-secondary;
   }
   .canvas-toolbar {
-    @apply absolute bottom-4 left-4 flex border border-neutral-300 bg-white dark:border-neutral-600 dark:bg-[#1e1f1d];
+    @apply absolute bottom-4 left-4 flex border border-workspace-divider bg-workspace-panel;
   }
   .canvas-zoom-button {
-    @apply size-7 border-r border-neutral-300 hover:bg-black/[0.075] dark:border-neutral-600 dark:hover:bg-white/[0.075];
+    @apply size-7 border-r border-workspace-divider hover:bg-workspace-hover;
   }
   .canvas-zoom-label {
-    @apply flex h-7 items-center border-r border-neutral-300 px-2 dark:border-neutral-600;
+    @apply flex h-7 items-center border-r border-workspace-divider px-2;
   }
   .canvas-tool-button {
-    @apply grid size-7 place-items-center border-r border-neutral-300 hover:bg-black/[0.075] dark:border-neutral-600 dark:hover:bg-white/[0.075];
+    @apply grid size-7 place-items-center border-r border-workspace-divider hover:bg-workspace-hover;
   }
   .canvas-tool-icon {
     @apply size-4;
@@ -1143,19 +1188,19 @@
     @apply pointer-events-none fixed inset-0 z-40 hidden md:block;
   }
   .document-window-header {
-    @apply flex touch-none select-none items-center justify-between h-10 gap-4 border-b border-neutral-300 pl-4 pr-2 md:cursor-move dark:border-neutral-600;
+    @apply flex touch-none select-none items-center justify-between h-10 gap-4 border-b border-workspace-divider pl-4 pr-2 md:cursor-move;
   }
   .document-title {
     @apply min-w-0 truncate;
   }
   .document-path {
-    @apply opacity-[0.55];
+    @apply text-workspace-muted;
   }
   .document-name {
-    @apply text-black dark:text-[#ebebe7];
+    @apply text-workspace-text;
   }
   .document-close {
-    @apply grid size-7 shrink-0 cursor-pointer place-items-center border border-neutral-300 hover:bg-black/[0.075] focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-[#ff6846] dark:border-neutral-600 dark:hover:bg-white/[0.075];
+    @apply grid size-7 shrink-0 cursor-pointer place-items-center border border-workspace-divider hover:bg-workspace-hover focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-workspace-focus;
   }
   .document-close-icon {
     @apply size-4;
@@ -1170,12 +1215,12 @@
     @apply mt-6 space-y-2;
   }
   .document-link {
-    @apply underline decoration-current/40 underline-offset-4 hover:decoration-current focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-[#ff6846];
+    @apply underline decoration-current/40 underline-offset-4 hover:decoration-current focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-workspace-focus;
   }
   .document-mobile-window {
-    @apply flex h-full w-full flex-col border border-transparent bg-white text-[16px] text-black dark:border-neutral-600 dark:bg-[#1e1f1d] dark:text-[#ebebe7];
+    @apply flex h-full w-full flex-col border border-workspace-outline bg-workspace-panel text-[16px] text-workspace-text;
   }
   .document-floating-window {
-    @apply pointer-events-auto absolute flex max-h-[min(42rem,calc(100svh-2rem))] min-h-72 w-[30rem] max-w-[calc(100vw-2rem)] flex-col overflow-hidden border border-transparent bg-white text-[16px] text-black shadow-[0_20px_60px_rgba(0,0,0,0.34)] data-[selected=true]:border-[#ff6846] data-[selected=true]:shadow-[inset_0_0_10px_rgba(255,104,70,0.12),0_0_28px_rgba(255,104,70,0.18)] dark:border-neutral-600 dark:bg-[#1e1f1d] dark:text-[#ebebe7] dark:data-[selected=true]:shadow-[0_0_28px_rgba(255,104,70,0.18)];
+    @apply pointer-events-auto absolute flex max-h-[min(42rem,calc(100svh-2rem))] min-h-72 w-[30rem] max-w-[calc(100vw-2rem)] flex-col overflow-hidden border border-workspace-outline bg-workspace-panel text-[16px] text-workspace-text shadow-workspace-window data-[selected=true]:border-workspace-selection data-[selected=true]:shadow-workspace-selected;
   }
 }

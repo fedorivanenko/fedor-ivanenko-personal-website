@@ -1,7 +1,7 @@
 import { Cross1Icon } from "@radix-ui/react-icons";
 import * as React from "react";
 
-import { type DocumentNode, nodeById } from "@/content/filesystem";
+import type { DocumentNode } from "@/content/filesystem";
 
 export interface WindowPosition {
   x: number;
@@ -21,20 +21,6 @@ interface DocumentWindowProps {
   onDragEnd?: (event: React.PointerEvent<HTMLElement>) => void;
 }
 
-function getDocumentPath(document: DocumentNode): string {
-  const names = [document.name];
-  let parentId: string | undefined = document.parentId;
-
-  while (parentId) {
-    const parent = nodeById.get(parentId);
-    if (!parent) break;
-    names.unshift(parent.name);
-    parentId = parent.parentId;
-  }
-
-  return `~/${names.join("")}`;
-}
-
 export function DocumentWindow({
   document,
   onClose,
@@ -47,8 +33,7 @@ export function DocumentWindow({
   onDragEnd,
 }: DocumentWindowProps) {
   const titleId = React.useId();
-  const fullPath = getDocumentPath(document);
-  const parentPath = fullPath.slice(0, -document.name.length);
+  const parentPath = `~/${document.parentId}/`;
 
   return (
     <article

@@ -1,11 +1,17 @@
 import * as React from "react";
-import { layoutVisibleNodes, nodeById } from "@/content/filesystem";
-import { ROW_TRAVEL_DURATION } from "./constants";
-export function useCanvasTree() {
+import { type FileSystemNode, layoutVisibleNodes } from "@/content/filesystem";
+import { CARD_FADE_DURATION, ROW_TRAVEL_DURATION } from "./constants";
+export function useCanvasTree(nodes: FileSystemNode[]) {
+  const nodeById = React.useMemo(
+    () => new Map(nodes.map((node) => [node.id, node])),
+    [nodes],
+  );
   const animationTimersRef = React.useRef(
     new Set<ReturnType<typeof setTimeout>>(),
   );
-  const [selectedNodeId, setSelectedNodeId] = React.useState("fedor");
+  const [selectedNodeId, setSelectedNodeId] = React.useState(
+    nodes[0]?.id ?? "",
+  );
   const [openDocumentIds, setOpenDocumentIds] = React.useState<string[]>([]);
   const [expandedFolders, setExpandedFolders] = React.useState(
     () => new Set<string>(),
@@ -18,8 +24,8 @@ export function useCanvasTree() {
   );
 
   const layout = React.useMemo(
-    () => layoutVisibleNodes(expandedFolders, hiddenNodeIds),
-    [expandedFolders, hiddenNodeIds],
+    () => layoutVisibleNodes(nodes, expandedFolders, hiddenNodeIds),
+    [nodes, expandedFolders, hiddenNodeIds],
   );
   const visibleNodes = layout.nodes;
   const openDocuments = openDocumentIds.flatMap((documentId) => {
@@ -62,7 +68,15 @@ export function useCanvasTree() {
     if (isExpanding) nextExpandedFolders.add(nodeId);
     else nextExpandedFolders.delete(nodeId);
 
-    const nextVisibleNodes = layoutVisibleNodes(nextExpandedFolders).nodes;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setExpandedFolders(nextExpandedFolders);
+      return;
+    }
+
+    const nextVisibleNodes = layoutVisibleNodes(
+      nodes,
+      nextExpandedFolders,
+    ).nodes;
     const currentNodeIds = new Set(
       visibleNodes.map((visibleNode) => visibleNode.id),
     );
@@ -114,17 +128,25 @@ export function useCanvasTree() {
 
     removedNodeIds.forEach((removedNodeId, index) => {
       scheduleAnimation(index * rowDuration, () => {
+        setConcealedNodeIds((current) => new Set([...current, removedNodeId]));
+      });
+      scheduleAnimation(index * rowDuration + CARD_FADE_DURATION, () => {
         setHiddenNodeIds((current) => new Set([...current, removedNodeId]));
       });
     });
-    scheduleAnimation(removedNodeIds.length * rowDuration, () => {
-      setExpandedFolders(nextExpandedFolders);
-      setHiddenNodeIds((current) => {
-        const next = new Set(current);
-        for (const removedNodeId of removedNodeIds) next.delete(removedNodeId);
-        return next;
-      });
-    });
+    scheduleAnimation(
+      removedNodeIds.length * rowDuration + CARD_FADE_DURATION,
+      () => {
+        setExpandedFolders(nextExpandedFolders);
+        setConcealedNodeIds(new Set());
+        setHiddenNodeIds((current) => {
+          const next = new Set(current);
+          for (const removedNodeId of removedNodeIds)
+            next.delete(removedNodeId);
+          return next;
+        });
+      },
+    );
   }
   function closeDocument(id: string) {
     setOpenDocumentIds((current) => current.filter((openId) => openId !== id));

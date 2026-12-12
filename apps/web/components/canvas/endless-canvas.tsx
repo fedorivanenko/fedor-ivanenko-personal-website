@@ -1,12 +1,12 @@
 "use client";
-import { GRID_SIZE } from "@/content/filesystem";
+import { type FileSystemNode, GRID_SIZE } from "@/content/filesystem";
 import { CanvasToolbar } from "./canvas-toolbar";
 import { CanvasTree } from "./canvas-tree";
 import { DocumentModals } from "./document-modals";
 import { useCanvasTree } from "./use-canvas-tree";
 import { useCanvasViewport } from "./use-canvas-viewport";
-export function EndlessCanvas() {
-  const tree = useCanvasTree();
+export function EndlessCanvas({ nodes }: { nodes: FileSystemNode[] }) {
+  const tree = useCanvasTree(nodes);
   const { layout } = tree;
   const viewport = useCanvasViewport(
     layout,

@@ -1,5 +1,7 @@
 import { EndlessCanvas } from "@/components/canvas/endless-canvas";
 
-export default function Home() {
-  return <EndlessCanvas />;
+import { loadFilesystem } from "@/content/load-filesystem";
+
+export default async function Home() {
+  return <EndlessCanvas nodes={await loadFilesystem()} />;
 }

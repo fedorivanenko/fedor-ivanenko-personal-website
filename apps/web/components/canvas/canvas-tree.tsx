@@ -2,8 +2,11 @@ import { FileTextIcon } from "@radix-ui/react-icons";
 import * as React from "react";
 import { FolderIcon } from "@/components/icons";
 import { NODE_HEIGHT } from "@/content/filesystem";
-import { ROW_TRAVEL_DURATION } from "./constants";
+import { CARD_FADE_DURATION, ROW_TRAVEL_DURATION } from "./constants";
 import type { useCanvasTree } from "./use-canvas-tree";
+
+const edgeMoveAndFade = `${ROW_TRAVEL_DURATION}ms, ${ROW_TRAVEL_DURATION}ms, ${ROW_TRAVEL_DURATION}ms, ${CARD_FADE_DURATION}ms`;
+
 export function CanvasTree({
   layout: { nodes: visibleNodes },
   concealedNodeIds,
@@ -37,11 +40,12 @@ export function CanvasTree({
             <React.Fragment key={parent.id}>
               <span
                 className="canvas-edge-horizontal"
+                data-concealed={children.every((child) => concealedNodeIds.has(child.id)) || undefined}
                 style={{
                   left: parentX,
                   top: parentY,
                   width: middleX - parentX,
-                  transitionDuration: `${ROW_TRAVEL_DURATION}ms`,
+                  transitionDuration: edgeMoveAndFade,
                 }}
               />
               {children.map((child, index) => {
@@ -59,17 +63,18 @@ export function CanvasTree({
                           left: middleX,
                           top: Math.min(previousY, childY),
                           height: Math.abs(childY - previousY),
+                          transitionDuration: `${CARD_FADE_DURATION}ms`,
                         }}
                       />
                     ) : null}
                     <span
-                      className="canvas-edge-branch"
+                      className="canvas-edge-horizontal"
                       data-concealed={isConcealed ? "true" : undefined}
                       style={{
                         left: middleX,
                         top: childY,
                         width: childX - middleX,
-                        transitionDuration: `${ROW_TRAVEL_DURATION}ms`,
+                        transitionDuration: edgeMoveAndFade,
                       }}
                     />
                   </React.Fragment>
@@ -92,11 +97,12 @@ export function CanvasTree({
             data-kind={node.kind}
             data-selected={selectedNodeId === node.id ? "true" : undefined}
             data-concealed={concealedNodeIds.has(node.id) ? "true" : undefined}
+            disabled={concealedNodeIds.has(node.id)}
             className="canvas-node"
             style={{
               width: node.width,
               transform: `translate3d(${node.x}px, ${node.y}px, 0)`,
-              transitionDuration: `${ROW_TRAVEL_DURATION}ms`,
+              transitionDuration: `${ROW_TRAVEL_DURATION}ms, ${CARD_FADE_DURATION}ms`,
             }}
             onClick={() => selectNode(node.id)}
           >
