@@ -8,14 +8,13 @@ import { toast } from "sonner";
 import type * as z from "zod";
 
 import { formSchema, monthOptions } from "./data";
-import styles from "./example.module.css";
 
 export function Button({
   children,
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button className={styles.exampleButton} {...props}>
+    <button className="example-example-button" {...props}>
       <span>{children}</span>
     </button>
   );
@@ -31,7 +30,9 @@ function Example() {
   });
 
   function onSubmit(data: z.infer<typeof formSchema>) {
-    const result = monthOptions.find((item) => item.value === data.month)?.label;
+    const result = monthOptions.find(
+      (item) => item.value === data.month,
+    )?.label;
     toast.message(`${result} will come`);
   }
 
@@ -45,13 +46,13 @@ function Example() {
       onReset={() => {
         form.reset();
       }}
-      className={styles.form}
+      className="example-form"
     >
       <Controller
         name="month"
         control={form.control}
         render={({ field, fieldState }) => (
-          <div className={styles.wheel}>
+          <div className="example-wheel">
             <RotationWheel
               options={monthOptions}
               value={field.value}
@@ -61,7 +62,7 @@ function Example() {
           </div>
         )}
       />
-      <div className={styles.buttons}>
+      <div className="example-buttons">
         <Button type="submit">Submit</Button>
         <Button type="reset">Reset</Button>
       </div>

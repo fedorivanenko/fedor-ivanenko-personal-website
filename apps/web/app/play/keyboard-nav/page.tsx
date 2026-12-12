@@ -5,8 +5,6 @@ import * as React from "react";
 import { Article } from "@/components/layout/article";
 import { Section } from "@/components/layout/section";
 
-import styles from "./page.module.css";
-
 export function useDataRegistry() {
   const elements = React.useRef<HTMLElement[]>([]);
 
@@ -37,7 +35,7 @@ export default function PlayKeboardNavPage() {
 
   return (
     <Article>
-      <Section card className={styles.card}>
+      <Section card className="keyboard-nav-card">
         {/* biome-ignore lint/a11y/useSemanticElements: Play page needs a focusable static region for keyboard-nav experiment. */}
         <div
           ref={register}
@@ -48,7 +46,7 @@ export default function PlayKeboardNavPage() {
           role="textbox"
           aria-readonly="true"
           aria-multiline="true"
-          className={styles.panel}
+          className="keyboard-nav-panel"
         >
           <p>Some text to navigate and copy...</p>
           <p>Some text to navigate and copy...</p>

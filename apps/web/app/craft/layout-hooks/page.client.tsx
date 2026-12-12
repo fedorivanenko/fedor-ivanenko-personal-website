@@ -5,17 +5,15 @@ import { useRef } from "react";
 
 export function Example() {
   const ref = useRef<HTMLHeadingElement>(null);
-  const yes = useIsHydrated(ref);
+  const hydrated = useIsHydrated(ref);
   const { chars } = useSplitText(ref);
   useMeasure(chars, ref);
 
   return (
     <p
       ref={ref}
-      style={{ 
-        opacity: yes ? 1 : 0, 
-        transition: "opacity 300ms ease" 
-      }}
+      className="measure-example"
+      data-hydrated={hydrated}
     >
       Added a standalone package definition plus TS/Vite bundler config so
       layout-hooks builds exactly like the other libraries

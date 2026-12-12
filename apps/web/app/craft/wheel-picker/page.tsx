@@ -4,18 +4,21 @@ import { InlineLinkButton } from "@/components/ui/button";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 
 import { Example } from "./example";
-import styles from "./page.module.css";
 
 export default function Page() {
   return (
     <Article>
-      <h1 className={["animate-blur-fade stagger-0", styles.title].join(" ")}>
+      <h1
+        className={["animate-blur-fade stagger-0", "wheel-picker-title"].join(
+          " ",
+        )}
+      >
         Wheel Picker
       </h1>
       <Section>
         <p>
           React component made with{" "}
-          <span className={styles.inline}>
+          <span className="wheel-picker-inline">
             <InlineLinkButton href="https://react-spring.dev/docs">
               @react-spring
             </InlineLinkButton>{" "}
@@ -26,7 +29,7 @@ export default function Page() {
           </span>
           .
         </p>
-        <ul className={styles.copyList}>
+        <ul className="wheel-picker-copy-list">
           <li>Validation, a11y, and keyboard controls are included.</li>
           <li>
             Compatible&nbsp;with&nbsp;
@@ -48,9 +51,9 @@ export default function Page() {
           .
         </p>
       </Section>
-      <Section card className={styles.exampleCard}>
+      <Section card className="wheel-picker-example-card">
         <Example />
-        <KbdGroup className={styles.kbdGroup}>
+        <KbdGroup className="wheel-picker-kbd-group">
           <Kbd>↑</Kbd>
           <Kbd>↓</Kbd>
           <Kbd>Esc</Kbd>

@@ -14,7 +14,7 @@ export default function ThemeToggle() {
   }, []);
 
   if (!mounted) {
-    return <span className="block size-4" aria-hidden="true" />;
+    return <span className="theme-toggle-placeholder" aria-hidden="true" />;
   }
 
   const nextTheme = resolvedTheme === "dark" ? "light" : "dark";
@@ -23,15 +23,15 @@ export default function ThemeToggle() {
   return (
     <button
       type="button"
-      className="flex cursor-pointer items-center justify-center focus-visible:outline-1 focus-visible:outline-offset-2"
+      className="theme-toggle"
       onClick={() => setTheme(nextTheme)}
       aria-label={label}
       title={label}
     >
       {nextTheme === "dark" ? (
-        <MoonIcon className="size-4" />
+        <MoonIcon className="theme-toggle-icon" />
       ) : (
-        <SunIcon className="size-4" />
+        <SunIcon className="theme-toggle-icon" />
       )}
     </button>
   );

@@ -3,8 +3,6 @@ import { Slot } from "@radix-ui/react-slot";
 import Link from "next/link";
 import * as React from "react";
 
-import styles from "./button.module.css";
-
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "default" | "outline" | "secondary" | "ghost" | "link";
@@ -13,20 +11,27 @@ export interface ButtonProps
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = "default", size = "default", asChild = false, ...props }, ref) => {
+  (
+    {
+      className,
+      variant = "default",
+      size = "default",
+      asChild = false,
+      ...props
+    },
+    ref,
+  ) => {
     const Comp = asChild ? Slot : "button";
     const classes = [
-      size === "inline" || variant === "link"
-        ? styles.linkButton
-        : styles.button,
-      size === "inline" ? styles.inline : "",
+      size === "inline" || variant === "link" ? "button-link-button" : "button",
+      size === "inline" ? "button-inline" : "",
       className,
     ]
       .filter(Boolean)
       .join(" ");
 
     return <Comp className={classes} ref={ref} {...props} />;
-  }
+  },
 );
 Button.displayName = "Button";
 
@@ -51,7 +56,10 @@ function InlineLinkButton({
       <Link href={href} target={target} {...props}>
         {children}
         {isExternal ? (
-          <ExternalLinkIcon className={styles.externalIcon} aria-hidden="true" />
+          <ExternalLinkIcon
+            className="button-external-icon"
+            aria-hidden="true"
+          />
         ) : null}
       </Link>
     </Button>

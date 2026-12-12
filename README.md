@@ -19,7 +19,13 @@ pnpm start  # turbo run start --filter=web
 
 Open [http://localhost:3000](http://localhost:3000) after running `pnpm dev` to see the site.
 
-Next.js code continues to live under `apps/web`. Most shared configuration such as TypeScript options now resides at the repo root so future packages/apps can reuse it.
+## Where to make changes
+
+- `apps/web/app/`: Next.js routes and layouts. App styles live in `globals.css`, grouped by feature. Keep runtime coordinates and transforms in the components that calculate them.
+- `apps/web/components/canvas/`: interactive homepage. `useCanvasTree` owns selection and folder expansion; `useCanvasViewport` owns pan, zoom, and fit. The tree, toolbar, and document windows render separately.
+- `apps/web/content/filesystem.ts`: canvas content and node layout.
+- `apps/web/components/layout/` and `apps/web/components/ui/`: shared site components.
+- `packages/`: standalone libraries; keep their styling independent of the web app.
 
 ## Contact form
 
