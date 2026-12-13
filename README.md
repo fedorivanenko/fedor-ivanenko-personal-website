@@ -23,7 +23,7 @@ Open [http://localhost:3000](http://localhost:3000) after running `pnpm dev` to 
 
 - `apps/web/app/`: Next.js routes and layouts. App styles live in `globals.css`, grouped by feature. Keep runtime coordinates and transforms in the components that calculate them.
 - `apps/web/components/canvas/`: interactive homepage. `useCanvasTree` owns selection and folder expansion; `useCanvasViewport` owns pan, zoom, and fit. The tree, toolbar, and document windows render separately.
-- `apps/web/content/fedor/`: public canvas content. Add directories for folders and `.md` files for document cards; no registration needed. An optional opening `> summary` becomes the card subtitle. The window displays plain-text paragraphs and turns `- [label](https://example.com)` or `mailto:` link lines into clickable links. Refresh in development; rebuild to publish.
+- `apps/web/content/fedor/`: public canvas content. Add directories for folders and `.md` files for document cards; no registration needed. An optional opening `> summary` becomes the card subtitle. The window renders CommonMark and GitHub-flavored Markdown (tables, task lists, strikethrough and autolinks). Raw HTML is disabled. Refresh in development; rebuild to publish.
 - `apps/web/components/layout/` and `apps/web/components/ui/`: shared site components.
 - `packages/`: standalone libraries; keep their styling independent of the web app.
 

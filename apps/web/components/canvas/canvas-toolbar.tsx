@@ -1,5 +1,4 @@
 import { EnterFullScreenIcon, TargetIcon } from "@radix-ui/react-icons";
-import ThemeToggle from "@/components/theme-toggle";
 import type { useCanvasViewport } from "./use-canvas-viewport";
 export function CanvasToolbar({
   scale,
@@ -47,9 +46,6 @@ export function CanvasToolbar({
       >
         <TargetIcon className="canvas-tool-icon" />
       </button>
-      <span className="canvas-theme-control">
-        <ThemeToggle />
-      </span>
     </div>
   );
 }

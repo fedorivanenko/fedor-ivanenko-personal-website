@@ -1,6 +1,6 @@
 export const GRID_SIZE = 20;
 export const NODE_WIDTH = GRID_SIZE * 14;
-export const NODE_HEIGHT = GRID_SIZE * 6;
+export const NODE_HEIGHT = GRID_SIZE * 7;
 
 const COLUMN_GAP = GRID_SIZE * 6;
 const ROW_GAP = GRID_SIZE;
@@ -10,7 +10,8 @@ interface BaseNode {
   id: string;
   parentId?: string;
   name: string;
-  summary: string;
+  title: string;
+  summary?: string;
 }
 
 export interface FolderNode extends BaseNode {
@@ -21,7 +22,6 @@ export interface DocumentNode extends BaseNode {
   kind: "document";
   parentId: string;
   content: string;
-  links?: { href: string; label: string }[];
 }
 
 export type FileSystemNode = FolderNode | DocumentNode;

@@ -1,10 +1,11 @@
 import { FileTextIcon } from "@radix-ui/react-icons";
 import * as React from "react";
 import { FolderIcon } from "@/components/icons";
-import { NODE_HEIGHT } from "@/content/filesystem";
+import { GRID_SIZE, NODE_HEIGHT } from "@/content/filesystem";
 import { CARD_FADE_DURATION, ROW_TRAVEL_DURATION } from "./constants";
 import type { useCanvasTree } from "./use-canvas-tree";
 
+const edgeAnchorY = Math.round(NODE_HEIGHT / (2 * GRID_SIZE)) * GRID_SIZE;
 const edgeMoveAndFade = `${ROW_TRAVEL_DURATION}ms, ${ROW_TRAVEL_DURATION}ms, ${ROW_TRAVEL_DURATION}ms, ${CARD_FADE_DURATION}ms`;
 
 export function CanvasTree({
@@ -13,6 +14,7 @@ export function CanvasTree({
   expandedFolders,
   selectedNodeId,
   selectNode,
+  revealCard,
 }: Pick<
   ReturnType<typeof useCanvasTree>,
   | "layout"
@@ -20,7 +22,15 @@ export function CanvasTree({
   | "expandedFolders"
   | "selectedNodeId"
   | "selectNode"
->) {
+> & { revealCard: (card: HTMLElement) => void }) {
+  const [lastFocusedId, setLastFocusedId] = React.useState<string>();
+  const available = visibleNodes.filter(
+    (node) => !concealedNodeIds.has(node.id),
+  );
+  const tabStopId =
+    [lastFocusedId, selectedNodeId].find((id) =>
+      available.some((node) => node.id === id),
+    ) ?? available[0]?.id;
   return (
     <>
       <div className="canvas-edges" aria-hidden="true">
@@ -32,15 +42,18 @@ export function CanvasTree({
 
           const parentX = parent.x + parent.width;
           const childX = children[0].x;
-          const parentY = parent.y + NODE_HEIGHT / 2;
-          const childYs = children.map((child) => child.y + NODE_HEIGHT / 2);
+          const parentY = parent.y + edgeAnchorY;
+          const childYs = children.map((child) => child.y + edgeAnchorY);
           const middleX = parentX + (childX - parentX) / 2;
 
           return (
             <React.Fragment key={parent.id}>
               <span
                 className="canvas-edge-horizontal"
-                data-concealed={children.every((child) => concealedNodeIds.has(child.id)) || undefined}
+                data-concealed={
+                  children.every((child) => concealedNodeIds.has(child.id)) ||
+                  undefined
+                }
                 style={{
                   left: parentX,
                   top: parentY,
@@ -87,37 +100,45 @@ export function CanvasTree({
 
       {visibleNodes.map((node) => {
         const isFolder = node.kind === "folder";
-        const isExpanded = expandedFolders.has(node.id);
 
         return (
           <button
             key={node.id}
             type="button"
-            data-node="true"
+            data-node={node.id}
+            tabIndex={node.id === tabStopId ? 0 : -1}
+            onFocus={(event) => {
+              setLastFocusedId(node.id);
+              if (event.currentTarget.matches(":focus-visible"))
+                revealCard(event.currentTarget);
+            }}
             data-kind={node.kind}
-            data-selected={selectedNodeId === node.id ? "true" : undefined}
+            aria-expanded={isFolder ? expandedFolders.has(node.id) : undefined}
+            aria-haspopup={isFolder ? undefined : "dialog"}
             data-concealed={concealedNodeIds.has(node.id) ? "true" : undefined}
             disabled={concealedNodeIds.has(node.id)}
             className="canvas-node"
             style={{
               width: node.width,
+              height: NODE_HEIGHT,
               transform: `translate3d(${node.x}px, ${node.y}px, 0)`,
               transitionDuration: `${ROW_TRAVEL_DURATION}ms, ${CARD_FADE_DURATION}ms`,
             }}
             onClick={() => selectNode(node.id)}
           >
-            {isFolder ? (
-              <FolderIcon className="canvas-node-icon" />
-            ) : (
-              <FileTextIcon className="canvas-node-icon" />
-            )}
             <span className="canvas-node-parent">
-              <span>{node.parentId ?? "~"}</span>
+              <span className="truncate">{node.name}</span>
+              {isFolder ? (
+                <FolderIcon className="canvas-node-icon" />
+              ) : (
+                <FileTextIcon className="canvas-node-icon" />
+              )}
             </span>
-            <strong className="canvas-node-name">{node.name}</strong>
-            <span className="canvas-node-summary">
-              <span>{node.summary}</span>
-              {isFolder ? <span>{isExpanded ? "OPEN" : "CLOSED"}</span> : null}
+            <span className="canvas-node-copy">
+              <strong className="canvas-node-name">{node.title}</strong>
+              {node.summary && (
+                <span className="canvas-node-subtitle">{node.summary}</span>
+              )}
             </span>
           </button>
         );

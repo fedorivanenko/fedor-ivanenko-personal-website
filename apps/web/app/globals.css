@@ -1080,23 +1080,23 @@
 /* Workspace palette: name tokens for their purpose, not their hue.
    @theme exposes each role to Tailwind (bg-workspace-panel, ring-workspace-focus, etc.). */
 @theme {
-  --color-workspace: #f0f0f0;
+  --color-workspace: #f6f4f1;
   --color-workspace-panel: #fff;
   --color-workspace-card: var(--color-workspace-panel);
-  --color-workspace-text: #000;
-  --color-workspace-secondary: #595959;
-  --color-workspace-muted: #737373;
-  --color-workspace-divider: #d4d4d4;
+  --color-workspace-text: #2f2f2f;
+  --color-workspace-secondary: #585550;
+  --color-workspace-muted: #706d68;
+  --color-workspace-divider: #dfdcd6;
   --color-workspace-outline: transparent;
-  --color-workspace-outline-hover: transparent;
+  --color-workspace-outline-hover: #cecac3;
   --color-workspace-hover: rgb(0 0 0 / 7.5%);
   --color-workspace-selection: #ff6846;
   --color-workspace-focus: var(--color-workspace-selection);
-  --color-workspace-grid: #b8b8b8;
-  --color-workspace-connector: #a3a3a3;
-  --shadow-workspace-card: 0 12px 32px rgb(0 0 0 / 9%);
+  --color-workspace-grid: #dedbd5;
+  --color-workspace-connector: #aba7a0;
+  --shadow-workspace-card: 0 2px 4px rgb(47 47 47 / 13%), 0 10px 24px rgb(47 47 47 / 16%);
   --shadow-workspace-window: 0 20px 60px rgb(0 0 0 / 34%);
-  --shadow-workspace-selected: inset 0 0 10px color-mix(in srgb, var(--color-workspace-selection) 12%, transparent), 0 0 28px color-mix(in srgb, var(--color-workspace-selection) 18%, transparent);
+  --shadow-workspace-selected: var(--shadow-workspace-card), inset 0 0 10px color-mix(in srgb, var(--color-workspace-selection) 12%, transparent), 0 0 28px color-mix(in srgb, var(--color-workspace-selection) 18%, transparent);
 }
 
 @layer base {
@@ -1113,8 +1113,8 @@
     --color-workspace-hover: rgb(255 255 255 / 7.5%);
     --color-workspace-grid: #2c2c2c;
     --color-workspace-connector: #585858;
-    --shadow-workspace-card: 0 12px 32px rgb(0 0 0 / 28%);
-    --shadow-workspace-selected: 0 0 20px color-mix(in srgb, var(--color-workspace-selection) 10%, transparent);
+    --shadow-workspace-card: 0 3px 6px rgb(0 0 0 / 52%), 0 12px 28px rgb(0 0 0 / 45%);
+    --shadow-workspace-selected: var(--shadow-workspace-card), 0 0 20px color-mix(in srgb, var(--color-workspace-selection) 10%, transparent);
   }
 }
 
@@ -1124,7 +1124,7 @@
     @apply flex h-svh flex-col overflow-hidden bg-workspace text-workspace-text;
   }
   .canvas-viewport {
-    @apply relative flex-1 cursor-grab touch-none overflow-hidden overscroll-none active:cursor-grabbing;
+    @apply relative flex-1 cursor-grab touch-none overflow-clip overscroll-none active:cursor-grabbing;
   }
   .canvas-grid {
     @apply pointer-events-none absolute inset-0 bg-[radial-gradient(circle,var(--color-workspace-grid)_1px,transparent_1px)] transition-opacity;
@@ -1142,7 +1142,10 @@
     @apply absolute w-px bg-[repeating-linear-gradient(to_bottom,var(--color-workspace-connector)_0_2px,transparent_2px_5px)] transition-opacity ease-linear data-[concealed=true]:opacity-0 motion-reduce:transition-none;
   }
   .canvas-node {
-    @apply absolute left-0 top-0 flex h-30 cursor-pointer flex-col justify-between border border-workspace-outline bg-workspace-card p-4 text-left text-[16px] shadow-workspace-card transition-[transform,opacity] ease-linear will-change-transform hover:border-workspace-outline-hover focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-workspace-focus data-[concealed=true]:pointer-events-none data-[concealed=true]:opacity-0 data-[selected=true]:border-workspace-selection data-[selected=true]:hover:border-workspace-selection data-[selected=true]:shadow-workspace-selected motion-reduce:transition-none;
+    @apply absolute left-0 top-0 grid cursor-pointer grid-cols-[minmax(0,1fr)] grid-rows-[20px_1fr] gap-y-[10px] border border-workspace-outline bg-workspace-card p-[19px] text-left text-[16px] leading-[20px] shadow-workspace-card transition-[transform,opacity] ease-linear will-change-transform hover:border-workspace-outline-hover focus-visible:outline-hidden data-[concealed=true]:pointer-events-none data-[concealed=true]:opacity-0 motion-reduce:transition-none;
+  }
+  .canvas-node:focus {
+    @apply border-workspace-selection shadow-workspace-selected;
   }
   @starting-style {
     .canvas-edge-horizontal,
@@ -1152,17 +1155,27 @@
     }
   }
   .canvas-node-icon {
-    @apply pointer-events-none absolute right-4 top-5 size-4 text-workspace-muted;
+    @apply pointer-events-none size-4 shrink-0;
   }
   .canvas-node-parent {
-    @apply flex justify-between gap-4 text-workspace-muted;
+    @apply flex items-center justify-between gap-2 text-workspace-muted;
+  }
+  .canvas-node-copy {
+    @apply flex min-h-0 flex-col items-stretch self-end gap-[2.5px] leading-[20px] [&>*]:shrink-0;
   }
   .canvas-node-name {
-    @apply block font-normal;
+    @apply truncate font-normal;
   }
-  .canvas-node-summary {
-    @apply flex justify-between gap-4 text-workspace-secondary;
+  .canvas-node-subtitle {
+    @apply truncate text-workspace-secondary;
   }
+  .canvas-onboarding {
+    @apply fixed left-1/2 top-4 z-10 flex w-max max-w-[calc(100%_-_2rem)] -translate-x-1/2 items-start gap-4 rounded-lg border border-workspace-divider bg-workspace-panel px-4 py-3 text-sm text-workspace-text shadow-workspace-card;
+  }
+  .canvas-onboarding-keys { @apply hidden flex-wrap items-center gap-1.5 text-xs text-workspace-secondary; }
+  .canvas:has(:focus-visible) .canvas-onboarding-keys { @apply mt-1 flex; }
+  .canvas-onboarding kbd { @apply rounded border border-workspace-divider px-1 text-workspace-text; }
+  .canvas-onboarding button { @apply grid size-7 shrink-0 cursor-pointer place-items-center rounded text-workspace-muted hover:bg-workspace-hover focus-visible:outline-workspace-focus; }
   .canvas-toolbar {
     @apply absolute bottom-4 left-4 flex border border-workspace-divider bg-workspace-panel;
   }
@@ -1181,14 +1194,28 @@
   .canvas-theme-control {
     @apply grid size-7 place-items-center;
   }
-  .document-mobile-layer {
-    @apply fixed inset-0 z-50 p-4 md:hidden;
+  .document-stack {
+    @apply fixed bottom-14 right-4 z-10 flex max-w-[calc(100%_-_2rem)] gap-1 overflow-x-auto md:bottom-4 md:max-w-[calc(100%_-_16rem)];
   }
-  .document-desktop-layer {
-    @apply pointer-events-none fixed inset-0 z-40 hidden md:block;
+  .document-stack-item {
+    @apply max-w-52 shrink-0 cursor-pointer truncate border border-workspace-divider bg-workspace-panel px-3 py-1 text-workspace-text hover:border-workspace-selection focus-visible:outline-workspace-focus;
+  }
+  .document-overlay {
+    @apply fixed inset-4 m-0 h-[calc(100%_-_2rem)] w-[calc(100%_-_2rem)] max-h-none max-w-none flex-col overflow-hidden border border-workspace-outline bg-workspace-panel p-0 text-[16px] text-workspace-text open:flex backdrop:bg-transparent md:left-auto md:max-w-[864px];
+  }
+  .document-overlay[open] {
+    @apply origin-bottom motion-safe:transition-[opacity,translate,scale] motion-safe:duration-200 motion-safe:ease-out;
+  }
+  .document-overlay[data-closing=true] {
+    @apply motion-safe:translate-y-1 motion-safe:scale-[0.995] motion-safe:opacity-0 motion-safe:duration-150 motion-safe:ease-in;
+  }
+  @starting-style {
+    .document-overlay[open] {
+      @apply motion-safe:translate-y-1 motion-safe:scale-[0.995] motion-safe:opacity-0;
+    }
   }
   .document-window-header {
-    @apply flex touch-none select-none items-center justify-between h-10 gap-4 border-b border-workspace-divider pl-4 pr-2 md:cursor-move;
+    @apply flex shrink-0 items-center justify-between h-10 gap-4 border-b border-workspace-divider pl-4 pr-2;
   }
   .document-title {
     @apply min-w-0 truncate;
@@ -1208,19 +1235,23 @@
   .document-body {
     @apply flex-1 overflow-y-auto p-4;
   }
-  .document-copy {
-    @apply whitespace-pre-line leading-[1.5];
+  .document-markdown {
+    @apply space-y-4 leading-relaxed break-words;
   }
-  .document-links {
-    @apply mt-6 space-y-2;
-  }
-  .document-link {
+  .document-markdown :is(h1,h2,h3,h4,h5,h6) { @apply mt-6 font-semibold leading-tight; }
+  .document-markdown h1 { @apply text-2xl; }
+  .document-markdown h2 { @apply text-xl; }
+  .document-markdown h3 { @apply text-lg; }
+  .document-markdown > :first-child { @apply mt-0; }
+  .document-markdown ul { @apply list-disc pl-6; }
+  .document-markdown ol { @apply list-decimal pl-6; }
+  .document-markdown .task-list-item { @apply list-none; }
+  .document-markdown blockquote { @apply border-l-2 border-workspace-divider pl-4 text-workspace-secondary; }
+  .document-markdown pre { @apply m-0 overflow-x-auto rounded border border-workspace-divider bg-workspace p-3 text-sm; }
+  .document-markdown hr { @apply border-t border-workspace-divider; }
+  .document-markdown table { @apply block max-w-full overflow-x-auto border-collapse; }
+  .document-markdown :is(th,td) { @apply border border-workspace-divider px-3 py-1; }
+  .document-markdown a {
     @apply underline decoration-current/40 underline-offset-4 hover:decoration-current focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-workspace-focus;
-  }
-  .document-mobile-window {
-    @apply flex h-full w-full flex-col border border-workspace-outline bg-workspace-panel text-[16px] text-workspace-text;
-  }
-  .document-floating-window {
-    @apply pointer-events-auto absolute flex max-h-[min(42rem,calc(100svh-2rem))] min-h-72 w-[30rem] max-w-[calc(100vw-2rem)] flex-col overflow-hidden border border-workspace-outline bg-workspace-panel text-[16px] text-workspace-text shadow-workspace-window data-[selected=true]:border-workspace-selection data-[selected=true]:shadow-workspace-selected;
   }
 }

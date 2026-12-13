@@ -110,6 +110,15 @@ export function useCanvasViewport(
     };
   }, []);
 
+  const revealCard = React.useCallback((card: HTMLElement) => {
+    const bounds = viewportRef.current?.getBoundingClientRect();
+    if (!bounds) return;
+    const rect = card.getBoundingClientRect();
+    const dx = Math.max(0, bounds.left + 12 - rect.left) - Math.max(0, rect.right - bounds.right + 12);
+    const dy = Math.max(0, bounds.top + 12 - rect.top) - Math.max(0, rect.bottom - bounds.bottom + 12);
+    if (dx || dy) setOffset(current => ({ x: current.x + dx, y: current.y + dy }));
+  }, []);
+
   function goToCurrent() {
     const viewport = viewportRef.current;
     if (!viewport || !node) return;
@@ -293,6 +302,7 @@ export function useCanvasViewport(
     fitCanvas,
     changeScale,
     goToCurrent,
+    revealCard,
     handlers: {
       onPointerDown: handlePointerDown,
       onPointerMove: handlePointerMove,

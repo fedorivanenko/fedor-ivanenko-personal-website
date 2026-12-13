@@ -1,6 +1,8 @@
 import * as React from "react";
 import { type FileSystemNode, layoutVisibleNodes } from "@/content/filesystem";
 import { CARD_FADE_DURATION, ROW_TRAVEL_DURATION } from "./constants";
+import { readSelection, writeSelection } from "./selection-route";
+
 export function useCanvasTree(nodes: FileSystemNode[]) {
   const nodeById = React.useMemo(
     () => new Map(nodes.map((node) => [node.id, node])),
@@ -11,6 +13,9 @@ export function useCanvasTree(nodes: FileSystemNode[]) {
   );
   const [selectedNodeId, setSelectedNodeId] = React.useState(
     nodes[0]?.id ?? "",
+  );
+  const [activeDocumentId, setActiveDocumentId] = React.useState<string | null>(
+    null,
   );
   const [openDocumentIds, setOpenDocumentIds] = React.useState<string[]>([]);
   const [expandedFolders, setExpandedFolders] = React.useState(
@@ -40,6 +45,36 @@ export function useCanvasTree(nodes: FileSystemNode[]) {
     [],
   );
 
+  React.useEffect(() => {
+    function restoreSelection() {
+      const id = readSelection();
+      const node = (id && nodeById.get(id)) || nodes[0];
+      if (!node) return;
+      for (const timer of animationTimersRef.current) clearTimeout(timer);
+      animationTimersRef.current.clear();
+      setHiddenNodeIds(new Set());
+      setConcealedNodeIds(new Set());
+      const expanded = new Set<string>();
+      let parentId = node.parentId;
+      while (parentId) {
+        expanded.add(parentId);
+        parentId = nodeById.get(parentId)?.parentId;
+      }
+      if (id === node.id && node.kind === "folder") expanded.add(node.id);
+      setExpandedFolders(expanded);
+      setSelectedNodeId(node.id);
+      setActiveDocumentId(node.kind === "document" ? node.id : null);
+      if (node.kind === "document") {
+        setOpenDocumentIds((current) =>
+          current.includes(node.id) ? current : [...current, node.id],
+        );
+      }
+    }
+    restoreSelection();
+    window.addEventListener("hashchange", restoreSelection);
+    return () => window.removeEventListener("hashchange", restoreSelection);
+  }, [nodeById, nodes]);
+
   function scheduleAnimation(delay: number, callback: () => void) {
     const timer = setTimeout(() => {
       callback();
@@ -52,8 +87,10 @@ export function useCanvasTree(nodes: FileSystemNode[]) {
     const node = nodeById.get(nodeId);
     if (!node) return;
 
+    writeSelection(nodeId);
     setSelectedNodeId(nodeId);
     if (node.kind === "document") {
+      setActiveDocumentId(nodeId);
       setOpenDocumentIds((current) => [
         ...current.filter((documentId) => documentId !== nodeId),
         nodeId,
@@ -148,7 +185,17 @@ export function useCanvasTree(nodes: FileSystemNode[]) {
       },
     );
   }
+  function minimizeDocument() {
+    const parentId =
+      activeDocumentId && nodeById.get(activeDocumentId)?.parentId;
+    if (parentId) {
+      writeSelection(parentId);
+      setSelectedNodeId(parentId);
+    }
+    setActiveDocumentId(null);
+  }
   function closeDocument(id: string) {
+    if (activeDocumentId === id) minimizeDocument();
     setOpenDocumentIds((current) => current.filter((openId) => openId !== id));
   }
   return {
@@ -156,8 +203,9 @@ export function useCanvasTree(nodes: FileSystemNode[]) {
     selectedNodeId,
     selectNode,
     openDocuments,
+    activeDocumentId,
+    minimizeDocument,
     closeDocument,
-    activateDocument: setSelectedNodeId,
     expandedFolders,
     concealedNodeIds,
   };

@@ -1,95 +1,86 @@
-import { Cross1Icon } from "@radix-ui/react-icons";
+import { Cross1Icon, MinusIcon } from "@radix-ui/react-icons";
 import * as React from "react";
 
 import type { DocumentNode } from "@/content/filesystem";
-
-export interface WindowPosition {
-  x: number;
-  y: number;
-  z: number;
-}
+import { DocumentMarkdown } from "./document-markdown";
 
 interface DocumentWindowProps {
   document: DocumentNode;
+  active: boolean;
+  onMinimize: () => void;
   onClose: () => void;
-  mobile?: boolean;
-  position?: WindowPosition;
-  selected?: boolean;
-  onSelect?: () => void;
-  onDragStart?: (event: React.PointerEvent<HTMLElement>) => void;
-  onDrag?: (event: React.PointerEvent<HTMLElement>) => void;
-  onDragEnd?: (event: React.PointerEvent<HTMLElement>) => void;
 }
 
 export function DocumentWindow({
   document,
+  active,
+  onMinimize,
   onClose,
-  mobile,
-  position,
-  selected,
-  onSelect,
-  onDragStart,
-  onDrag,
-  onDragEnd,
 }: DocumentWindowProps) {
+  const dialogRef = React.useRef<HTMLDialogElement>(null);
+  React.useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!active) return;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, [active]);
+  const [closing, setClosing] = React.useState(false);
+  React.useLayoutEffect(() => {
+    if (!closing) return;
+    let active = true;
+    const animations = dialogRef.current?.getAnimations() ?? [];
+    Promise.allSettled(animations.map((animation) => animation.finished)).then(
+      () => {
+        if (active) onClose();
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [closing, onClose]);
   const titleId = React.useId();
   const parentPath = `~/${document.parentId}/`;
 
   return (
-    <article
-      className={mobile ? "document-mobile-window" : "document-floating-window"}
-      style={
-        position
-          ? { left: position.x, top: position.y, zIndex: position.z }
-          : undefined
-      }
-      data-selected={selected ? "true" : undefined}
-      role="dialog"
-      aria-modal={mobile ? true : undefined}
+    <dialog
+      ref={dialogRef}
+      className="document-overlay"
+      data-closing={closing}
       aria-labelledby={titleId}
-      onPointerDown={onSelect}
+      onCancel={(event) => {
+        event.preventDefault();
+        setClosing(true);
+      }}
     >
-      <header
-        className="document-window-header"
-        onPointerDown={onDragStart}
-        onPointerMove={onDrag}
-        onPointerUp={onDragEnd}
-        onPointerCancel={onDragEnd}
-      >
+      <header className="document-window-header">
         <h2 id={titleId} className="document-title">
           <span className="document-path">{parentPath}</span>
           <span className="document-name">{document.name}</span>
         </h2>
         <button
           type="button"
+          className="document-close ml-auto"
+          title="Minimize"
+          aria-label={`Minimize ${document.name}`}
+          onClick={onMinimize}
+          disabled={closing}
+        >
+          <MinusIcon className="document-close-icon" />
+        </button>
+        <button
+          type="button"
           className="document-close"
           aria-label={`Close ${document.name}`}
           title="Close"
-          onClick={onClose}
+          onClick={() => setClosing(true)}
         >
           <Cross1Icon className="document-close-icon" />
         </button>
       </header>
 
       <div className="document-body">
-        <p className="document-copy">{document.content}</p>
-        {document.links ? (
-          <ul className="document-links">
-            {document.links.map((link) => (
-              <li key={link.href}>
-                <a
-                  className="document-link"
-                  href={link.href}
-                  target={link.href.startsWith("http") ? "_blank" : undefined}
-                  rel={link.href.startsWith("http") ? "noreferrer" : undefined}
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        ) : null}
+        <DocumentMarkdown source={document.content} />
       </div>
-    </article>
+    </dialog>
   );
 }

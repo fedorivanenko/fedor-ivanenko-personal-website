@@ -4,25 +4,12 @@ import type { DocumentNode, FileSystemNode } from "./filesystem";
 
 function parseDocument(
   source: string,
-): Pick<DocumentNode, "summary" | "content" | "links"> {
-  const lines = source.trim().split(/\r?\n/);
+): Pick<DocumentNode, "summary" | "content"> {
+  const lines = source.split(/\r?\n/);
   const summary = lines[0]?.startsWith("> ")
     ? lines.shift()?.slice(2)
     : undefined;
-  const links = [];
-  const body = [];
-  for (const line of lines) {
-    const link = /^- \[([^\]]+)\]\(((?:https?:\/\/|mailto:)[^\s]+)\)$/.exec(
-      line,
-    );
-    if (link) links.push({ label: link[1], href: link[2] });
-    else body.push(line);
-  }
-  return {
-    summary: summary ?? "Markdown document",
-    content: body.join("\n").trim(),
-    links,
-  };
+  return { summary, content: lines.join("\n") };
 }
 
 export async function loadFilesystem(): Promise<FileSystemNode[]> {
@@ -52,6 +39,7 @@ export async function loadFilesystem(): Promise<FileSystemNode[]> {
             id: childId,
             parentId: id,
             name: entry.name,
+            title: path.basename(entry.name, ".md").replaceAll("-", " "),
             ...parseDocument(source),
           },
         ];
@@ -63,7 +51,10 @@ export async function loadFilesystem(): Promise<FileSystemNode[]> {
         id,
         parentId,
         name: `${path.basename(id)}/`,
-        summary: `${entries.length} ${entries.length === 1 ? "item" : "items"}`,
+        title: parentId
+          ? path.basename(id).replaceAll("-", " ")
+          : "Fedor Ivanenko",
+        summary: parentId ? undefined : "I build AI agents",
       },
       ...children.flat(),
     ];
