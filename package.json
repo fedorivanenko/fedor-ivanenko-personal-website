@@ -1,6 +1,7 @@
 {
   "name": "fedor-personal-website",
   "private": true,
+  "packageManager": "pnpm@12.18.0",
   "workspaces": [
     "apps/*",
     "packages/*"
@@ -23,13 +24,5 @@
     "vite-plugin-dts": "^4.3.0",
     "prettier": "^3.6.2",
     "prettier-plugin-tailwindcss": "^0.6.14"
-  },
-  "packageManager": "pnpm@9.0.0",
-  "pnpm": {
-    "overrides": {
-      "esbuild": "npm:esbuild-wasm@0.17.19",
-      "@types/react": "19.2.6",
-      "@types/react-dom": "19.2.3"
-    }
   }
 }
