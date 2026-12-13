@@ -1155,10 +1155,7 @@
     }
   }
   .canvas-node-icon {
-    @apply pointer-events-none size-4 shrink-0;
-  }
-  .canvas-node-parent {
-    @apply flex items-center justify-between gap-2 text-workspace-muted;
+    @apply pointer-events-none size-4 self-center justify-self-start text-workspace-muted;
   }
   .canvas-node-copy {
     @apply flex min-h-0 flex-col items-stretch self-end gap-[2.5px] leading-[20px] [&>*]:shrink-0;

@@ -126,16 +126,13 @@ export function CanvasTree({
             }}
             onClick={() => selectNode(node.id)}
           >
-            <span className="canvas-node-parent">
-              <span className="truncate">{node.name}</span>
-              {isFolder ? (
-                <FolderIcon className="canvas-node-icon" />
-              ) : (
-                <FileTextIcon className="canvas-node-icon" />
-              )}
-            </span>
+            {isFolder ? (
+              <FolderIcon className="canvas-node-icon" />
+            ) : (
+              <FileTextIcon className="canvas-node-icon" />
+            )}
             <span className="canvas-node-copy">
-              <strong className="canvas-node-name">{node.title}</strong>
+              <strong className="canvas-node-name">{node.name}</strong>
               {node.summary && (
                 <span className="canvas-node-subtitle">{node.summary}</span>
               )}
