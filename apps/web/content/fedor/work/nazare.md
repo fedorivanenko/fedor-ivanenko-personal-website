@@ -1,4 +1,7 @@
-> Founder & Engineer
+---
+title: Nazare
+subtitle: Founder & Engineer
+---
 
 Nazare
 Founder & Engineer

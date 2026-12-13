@@ -1,4 +1,7 @@
-> AI Product Engineer
+---
+title: GEO Ops
+subtitle: AI Product Engineer
+---
 
 GEO Ops
 AI Product Engineer

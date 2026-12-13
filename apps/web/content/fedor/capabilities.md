@@ -1,4 +1,7 @@
-> Capabilities
+---
+title: Capabilities
+subtitle: Design and engineering
+---
 
 Design engineering, AI systems, and full-stack development.
 
