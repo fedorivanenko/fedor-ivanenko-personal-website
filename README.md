@@ -23,7 +23,7 @@ Open [http://localhost:3000](http://localhost:3000) after running `pnpm dev` to 
 
 - `apps/web/app/`: Next.js routes and layouts. App styles live in `globals.css`, grouped by feature. Keep runtime coordinates and transforms in the components that calculate them.
 - `apps/web/components/canvas/`: interactive homepage. `useCanvasTree` owns selection and folder expansion; `useCanvasViewport` owns pan, zoom, and fit. The tree, toolbar, and document windows render separately.
-- `apps/web/content/fedor/`: public canvas content. Add directories for folders and `.md` files for document cards; no registration needed. An optional opening `> summary` becomes the card subtitle. The window renders CommonMark and GitHub-flavored Markdown (tables, task lists, strikethrough and autolinks). Raw HTML is disabled. Refresh in development; rebuild to publish.
+- `apps/web/content/fedor/`: public canvas content. Add directories for folders and `.md` files for document cards; no registration needed. To sort siblings manually, add a `.order` file in their folder: one exact filename or directory name per line, top to bottom. Unlisted items follow alphabetically. Set card `title` and `subtitle` in YAML frontmatter at the top of a document (see `about.md`), or in a `.folder.yaml` inside a folder. Both fields are optional. Without metadata the title comes from the filename; the legacy opening `> summary` is still supported. The window renders CommonMark and GitHub-flavored Markdown (tables, task lists, strikethrough and autolinks). Raw HTML is disabled. Refresh in development; rebuild to publish.
 - `apps/web/components/layout/` and `apps/web/components/ui/`: shared site components.
 - `packages/`: standalone libraries; keep their styling independent of the web app.
 
