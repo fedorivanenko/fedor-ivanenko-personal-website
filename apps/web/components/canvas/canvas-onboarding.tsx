@@ -16,7 +16,7 @@ function rememberDismissal() {
   }
 }
 
-export function CanvasOnboarding({ folderOpened }: { folderOpened: boolean }) {
+export function CanvasOnboarding({ hasExplored }: { hasExplored: boolean }) {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     try {
@@ -27,22 +27,22 @@ export function CanvasOnboarding({ folderOpened }: { folderOpened: boolean }) {
   }, []);
 
   useEffect(() => {
-    if (folderOpened) {
+    if (hasExplored) {
       setVisible(false);
       rememberDismissal();
     }
-  }, [folderOpened]);
+  }, [hasExplored]);
 
   function dismiss() {
     setVisible(false);
     rememberDismissal();
   }
 
-  if (!visible || folderOpened) return null;
+  if (!visible || hasExplored) return null;
   return (
     <aside className="canvas-onboarding" aria-label="Canvas quick start">
       <div>
-        <p>Open the folder to explore</p>
+        <p>Open a card to explore</p>
         <p className="canvas-onboarding-keys">
           <kbd>← ↑ ↓ →</kbd> to navigate <span aria-hidden="true">·</span>{" "}
           <kbd>Space</kbd> / <kbd>Enter</kbd> to open

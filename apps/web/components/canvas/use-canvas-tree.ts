@@ -19,7 +19,7 @@ export function useCanvasTree(nodes: FileSystemNode[]) {
   );
   const [openDocumentIds, setOpenDocumentIds] = React.useState<string[]>([]);
   const [expandedFolders, setExpandedFolders] = React.useState(
-    () => new Set<string>(),
+    () => new Set(nodes[0]?.kind === "folder" ? [nodes[0].id] : []),
   );
   const [hiddenNodeIds, setHiddenNodeIds] = React.useState(
     () => new Set<string>(),
@@ -60,7 +60,7 @@ export function useCanvasTree(nodes: FileSystemNode[]) {
         expanded.add(parentId);
         parentId = nodeById.get(parentId)?.parentId;
       }
-      if (id === node.id && node.kind === "folder") expanded.add(node.id);
+      if (node.kind === "folder") expanded.add(node.id);
       setExpandedFolders(expanded);
       setSelectedNodeId(node.id);
       setActiveDocumentId(node.kind === "document" ? node.id : null);

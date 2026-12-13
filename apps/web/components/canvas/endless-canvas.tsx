@@ -54,7 +54,7 @@ export function EndlessCanvas({ nodes }: { nodes: FileSystemNode[] }) {
         <CanvasToolbar {...viewport} />
       </div>
 
-      <CanvasOnboarding folderOpened={tree.expandedFolders.size > 0} />
+      <CanvasOnboarding hasExplored={tree.selectedNodeId !== nodes[0]?.id} />
       <DocumentModals
         documents={tree.openDocuments}
         activeId={tree.activeDocumentId}
