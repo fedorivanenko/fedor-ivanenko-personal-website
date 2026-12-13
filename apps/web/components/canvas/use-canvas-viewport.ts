@@ -1,9 +1,8 @@
 import * as React from "react";
 import { NODE_HEIGHT, type PositionedNode } from "@/content/filesystem";
-import { MAX_SCALE, MIN_SCALE } from "./constants";
+import { MAX_SCALE, MIN_SCALE, CARD_FADE_DURATION as VIEWPORT_ANIMATION_DURATION } from "./constants";
 
 const TAP_SLOP = 8;
-const VIEWPORT_ANIMATION_DURATION = 250;
 export function useCanvasViewport(
   layout: { width: number; height: number },
   node?: PositionedNode,

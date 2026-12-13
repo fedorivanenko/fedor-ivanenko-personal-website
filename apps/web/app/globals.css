@@ -1121,28 +1121,29 @@
 /* Interactive canvas and document windows */
 @layer components {
   .canvas {
+    --canvas-ease: cubic-bezier(0.2, 0, 0.2, 1);
     @apply flex h-svh flex-col overflow-hidden bg-workspace text-workspace-text;
   }
   .canvas-viewport {
     @apply relative flex-1 cursor-grab touch-none overflow-clip overscroll-none active:cursor-grabbing;
   }
   .canvas-grid {
-    @apply pointer-events-none absolute inset-0 bg-[radial-gradient(circle,var(--color-workspace-grid)_1px,transparent_1px)] transition-opacity;
+    @apply pointer-events-none absolute inset-0 bg-[radial-gradient(circle,var(--color-workspace-grid)_1px,transparent_1px)] transition-opacity duration-(--canvas-duration) ease-(--canvas-ease) motion-reduce:transition-none;
   }
   .canvas-world {
-    @apply absolute left-0 top-0 origin-top-left opacity-0 data-[ready=true]:opacity-100 data-[animate=true]:transition-transform data-[animate=true]:duration-[250ms] data-[animate=true]:ease-out motion-reduce:transition-none;
+    @apply absolute left-0 top-0 origin-top-left opacity-0 data-[ready=true]:opacity-100 data-[animate=true]:transition-transform data-[animate=true]:duration-(--canvas-duration) data-[animate=true]:ease-(--canvas-ease) motion-reduce:transition-none;
   }
   .canvas-edges {
     @apply absolute inset-0;
   }
   .canvas-edge-horizontal {
-    @apply absolute h-px bg-[repeating-linear-gradient(to_right,var(--color-workspace-connector)_0_2px,transparent_2px_5px)] transition-[top,left,width,opacity] ease-linear data-[concealed=true]:opacity-0 motion-reduce:transition-none;
+    @apply absolute h-px bg-[repeating-linear-gradient(to_right,var(--color-workspace-connector)_0_2px,transparent_2px_5px)] transition-[top,left,width,opacity] ease-(--canvas-ease) data-[concealed=true]:opacity-0 motion-reduce:transition-none;
   }
   .canvas-edge-vertical {
-    @apply absolute w-px bg-[repeating-linear-gradient(to_bottom,var(--color-workspace-connector)_0_2px,transparent_2px_5px)] transition-opacity ease-linear data-[concealed=true]:opacity-0 motion-reduce:transition-none;
+    @apply absolute w-px bg-[repeating-linear-gradient(to_bottom,var(--color-workspace-connector)_0_2px,transparent_2px_5px)] transition-opacity ease-(--canvas-ease) data-[concealed=true]:opacity-0 motion-reduce:transition-none;
   }
   .canvas-node {
-    @apply absolute left-0 top-0 grid cursor-pointer grid-cols-[minmax(0,1fr)] grid-rows-[20px_1fr] gap-y-[10px] border border-workspace-outline bg-workspace-card p-[19px] text-left text-[16px] leading-[20px] shadow-workspace-card transition-[transform,opacity] ease-linear will-change-transform hover:border-workspace-outline-hover focus-visible:outline-hidden data-[concealed=true]:pointer-events-none data-[concealed=true]:opacity-0 motion-reduce:transition-none;
+    @apply absolute left-0 top-0 grid cursor-pointer grid-cols-[minmax(0,1fr)] grid-rows-[20px_1fr] gap-y-[10px] border border-workspace-outline bg-workspace-card p-[19px] text-left text-[16px] leading-[20px] shadow-workspace-card transition-[transform,opacity] ease-(--canvas-ease) will-change-transform hover:border-workspace-outline-hover focus-visible:outline-hidden data-[concealed=true]:pointer-events-none data-[concealed=true]:opacity-0 motion-reduce:transition-none;
   }
   .canvas-node:focus {
     @apply border-workspace-selection shadow-workspace-selected;
@@ -1201,10 +1202,10 @@
     @apply fixed inset-4 m-0 h-[calc(100%_-_2rem)] w-[calc(100%_-_2rem)] max-h-none max-w-none flex-col overflow-hidden border border-workspace-outline bg-workspace-panel p-0 text-[16px] text-workspace-text open:flex backdrop:bg-transparent md:left-auto md:max-w-[864px];
   }
   .document-overlay[open] {
-    @apply origin-bottom motion-safe:transition-[opacity,translate,scale] motion-safe:duration-200 motion-safe:ease-out;
+    @apply origin-bottom motion-safe:transition-[opacity,translate,scale] motion-safe:duration-(--canvas-duration) motion-safe:ease-(--canvas-ease);
   }
   .document-overlay[data-closing=true] {
-    @apply motion-safe:translate-y-1 motion-safe:scale-[0.995] motion-safe:opacity-0 motion-safe:duration-150 motion-safe:ease-in;
+    @apply motion-safe:translate-y-1 motion-safe:scale-[0.995] motion-safe:opacity-0;
   }
   @starting-style {
     .document-overlay[open] {

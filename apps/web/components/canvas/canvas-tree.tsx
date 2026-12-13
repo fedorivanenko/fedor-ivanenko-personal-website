@@ -9,7 +9,8 @@ const edgeAnchorY = Math.round(NODE_HEIGHT / (2 * GRID_SIZE)) * GRID_SIZE;
 const edgeMoveAndFade = `${ROW_TRAVEL_DURATION}ms, ${ROW_TRAVEL_DURATION}ms, ${ROW_TRAVEL_DURATION}ms, ${CARD_FADE_DURATION}ms`;
 
 export function CanvasTree({
-  layout: { nodes: visibleNodes },
+  layout,
+  exitingNodes,
   concealedNodeIds,
   expandedFolders,
   selectedNodeId,
@@ -18,11 +19,13 @@ export function CanvasTree({
 }: Pick<
   ReturnType<typeof useCanvasTree>,
   | "layout"
+  | "exitingNodes"
   | "concealedNodeIds"
   | "expandedFolders"
   | "selectedNodeId"
   | "selectNode"
 > & { revealCard: (card: HTMLElement) => void }) {
+  const visibleNodes = [...layout.nodes, ...exitingNodes];
   const [lastFocusedId, setLastFocusedId] = React.useState<string>();
   const available = visibleNodes.filter(
     (node) => !concealedNodeIds.has(node.id),

@@ -3,6 +3,7 @@ import { type FileSystemNode, GRID_SIZE } from "@/content/filesystem";
 import { CanvasOnboarding } from "./canvas-onboarding";
 import { CanvasToolbar } from "./canvas-toolbar";
 import { CanvasTree } from "./canvas-tree";
+import { canvasMotionStyle } from "./constants";
 import { DocumentModals } from "./document-modals";
 import { useCanvasKeyboard } from "./use-canvas-keyboard";
 import { useCanvasTree } from "./use-canvas-tree";
@@ -25,7 +26,7 @@ export function EndlessCanvas({ nodes }: { nodes: FileSystemNode[] }) {
   useCanvasKeyboard(viewportRef, layout.nodes, tree.selectedNodeId, viewport.revealCard);
   const gridStep = GRID_SIZE * scale;
   return (
-    <div className="canvas">
+    <div className="canvas" style={canvasMotionStyle}>
       <div ref={viewportRef} className="canvas-viewport" {...handlers}>
         <div
           className="canvas-grid"

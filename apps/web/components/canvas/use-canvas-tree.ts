@@ -1,6 +1,14 @@
 import * as React from "react";
-import { type FileSystemNode, layoutVisibleNodes } from "@/content/filesystem";
-import { CARD_FADE_DURATION, ROW_TRAVEL_DURATION } from "./constants";
+import {
+  type FileSystemNode,
+  layoutVisibleNodes,
+  type PositionedNode,
+} from "@/content/filesystem";
+import {
+  CARD_FADE_DURATION,
+  ROW_TRAVEL_DURATION,
+  TREE_MOTION_LEAD,
+} from "./constants";
 import { readSelection, writeSelection } from "./selection-route";
 
 export function useCanvasTree(nodes: FileSystemNode[]) {
@@ -33,6 +41,8 @@ export function useCanvasTree(nodes: FileSystemNode[]) {
     [nodes, expandedFolders, hiddenNodeIds],
   );
   const visibleNodes = layout.nodes;
+  // Keep departing cards painted while their former rows start collapsing.
+  const [exitingNodes, setExitingNodes] = React.useState<PositionedNode[]>([]);
   const openDocuments = openDocumentIds.flatMap((documentId) => {
     const node = nodeById.get(documentId);
     return node?.kind === "document" ? [node] : [];
@@ -52,6 +62,7 @@ export function useCanvasTree(nodes: FileSystemNode[]) {
       if (!node) return;
       for (const timer of animationTimersRef.current) clearTimeout(timer);
       animationTimersRef.current.clear();
+      setExitingNodes([]);
       setHiddenNodeIds(new Set());
       setConcealedNodeIds(new Set());
       const expanded = new Set<string>();
@@ -127,30 +138,27 @@ export function useCanvasTree(nodes: FileSystemNode[]) {
         .filter((visibleNode) => !currentNodeIds.has(visibleNode.id))
         .map((visibleNode) => visibleNode.id);
       const initiallyHiddenNodeIds = addedNodeIds.slice(2);
-      const firstReservedNodeId = addedNodeIds[1];
 
       setHiddenNodeIds(
         (current) => new Set([...current, ...initiallyHiddenNodeIds]),
       );
-      if (firstReservedNodeId) {
-        setConcealedNodeIds(
-          (current) => new Set([...current, firstReservedNodeId]),
-        );
-      }
+      setConcealedNodeIds(new Set(addedNodeIds));
       setExpandedFolders(nextExpandedFolders);
 
-      addedNodeIds.slice(1).forEach((addedNodeId, index) => {
-        scheduleAnimation((index + 1) * rowDuration, () => {
-          const nextReservedNodeId = addedNodeIds[index + 2];
-          setHiddenNodeIds((current) => {
-            const next = new Set(current);
-            if (nextReservedNodeId) next.delete(nextReservedNodeId);
-            return next;
+      addedNodeIds.forEach((addedNodeId, index) => {
+        const nextReservedNodeId = addedNodeIds[index + 2];
+        if (nextReservedNodeId)
+          scheduleAnimation((index + 1) * rowDuration, () => {
+            setHiddenNodeIds((current) => {
+              const next = new Set(current);
+              next.delete(nextReservedNodeId);
+              return next;
+            });
           });
+        scheduleAnimation(index * rowDuration + TREE_MOTION_LEAD, () => {
           setConcealedNodeIds((current) => {
             const next = new Set(current);
             next.delete(addedNodeId);
-            if (nextReservedNodeId) next.add(nextReservedNodeId);
             return next;
           });
         });
@@ -167,8 +175,16 @@ export function useCanvasTree(nodes: FileSystemNode[]) {
       scheduleAnimation(index * rowDuration, () => {
         setConcealedNodeIds((current) => new Set([...current, removedNodeId]));
       });
-      scheduleAnimation(index * rowDuration + CARD_FADE_DURATION, () => {
+      const fadeEnd = index * rowDuration + CARD_FADE_DURATION;
+      scheduleAnimation(fadeEnd - TREE_MOTION_LEAD, () => {
+        const card = visibleNodes.find((node) => node.id === removedNodeId);
+        if (card) setExitingNodes((current) => [...current, card]);
         setHiddenNodeIds((current) => new Set([...current, removedNodeId]));
+      });
+      scheduleAnimation(fadeEnd, () => {
+        setExitingNodes((current) =>
+          current.filter((node) => node.id !== removedNodeId),
+        );
       });
     });
     scheduleAnimation(
@@ -200,6 +216,7 @@ export function useCanvasTree(nodes: FileSystemNode[]) {
   }
   return {
     layout,
+    exitingNodes,
     selectedNodeId,
     selectNode,
     openDocuments,
