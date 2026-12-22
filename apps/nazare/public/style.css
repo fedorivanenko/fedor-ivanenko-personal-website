@@ -55,6 +55,7 @@ details > div > ul {
   grid-template-columns: 28ch 1fr auto;
   gap: 0 2ch;
   color: var(--muted);
+  scroll-margin: calc(var(--row) * 3) 0 var(--row);
 }
 
 .row:hover {
@@ -98,6 +99,117 @@ details:is(:not([open]), [data-closing]) > summary .opened {
 .summary:empty,
 .detail:empty {
   display: none;
+}
+
+/* Search */
+
+.search {
+  display: flex;
+  gap: 1ch;
+  margin: calc(var(--row) * -1) 0 0;
+  padding: var(--row) 0;
+  background: var(--page);
+  color: var(--muted);
+}
+
+/* The buttons stay within reach while moving through results. */
+.search:has(input:not(:placeholder-shown)) {
+  position: sticky;
+  top: 0;
+}
+
+.search button {
+  width: 3ch;
+  height: var(--row);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--strong);
+  font: inherit;
+  cursor: pointer;
+}
+
+.search:has(input:placeholder-shown) .clear {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .search output span {
+    display: none;
+  }
+}
+
+.search button:hover {
+  background: var(--panel);
+}
+
+.search label {
+  display: flex;
+  flex: 1;
+  gap: 2ch;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: var(--row);
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--strong);
+  font: inherit;
+}
+
+.search input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.search label:focus-within > span {
+  color: var(--strong);
+}
+
+[data-searching] li:not([data-current]) > .row,
+[data-searching] li:not([data-current]) > details > .row {
+  &,
+  .entry {
+    color: var(--dim);
+  }
+}
+
+[data-current] > .row,
+[data-current] > details > .row {
+  background: var(--panel);
+}
+
+.match {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  padding-left: calc(var(--depth) * var(--indent) + 3ch);
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The full text is already in view. */
+details[open]:not([data-revealed]) > summary .match {
+  display: none;
+}
+
+/* Opened by a search only to show what is inside. */
+details[data-revealed] > div > :not(ul) {
+  display: none;
+}
+
+::highlight(word) {
+  background-color: var(--strong);
+  color: var(--page);
+}
+
+::highlight(passage) {
+  background-color: var(--panel);
+  color: var(--strong);
 }
 
 /* Inside an open entry: blocks are separated by one empty line. */
@@ -221,6 +333,12 @@ code {
 
 /* Fingers need taller rows than a mouse pointer does. */
 @media (pointer: coarse) {
+  .search button {
+    width: 5ch;
+    height: calc(var(--row) * 2);
+    margin: calc(var(--row) / -2) 0;
+  }
+
   .row {
     padding: calc(var(--row) / 2) 0;
   }

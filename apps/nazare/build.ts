@@ -258,6 +258,7 @@ function renderPage(root: Entry, entry: Entry, urls: Map<string, string>) {
     url: entry.url,
     main: `<main data-title="${escape(NAME)}">
 <div class="prose intro"><h1>${escape(root.title)}</h1>${renderMarkdown(root, "/", urls)}</div>
+<search class="search"><label><span aria-hidden="true">/</span><input type="text" placeholder="search" aria-label="Search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></label><button type="button" value="-1" aria-label="Previous result" hidden>‹</button><output></output><button type="button" value="1" aria-label="Next result" hidden>›</button><button class="clear" type="button" aria-label="Clear search">[x]</button></search>
 <ul class="listing" aria-label="Contents of /">${rows.join("\n")}</ul>
 </main>
 <script type="module" src="/router.js"></script>`,
@@ -276,6 +277,7 @@ ${options.url ? `<link rel="canonical" href="${SITE}${escape(options.url)}">` : 
 <link rel="alternate" type="application/rss+xml" title="${NAME}" href="/feed.xml">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
+<noscript><style>.search { display: none; }</style></noscript>
 </head>
 <body>
 ${options.main}
@@ -385,6 +387,7 @@ function serve(port: number) {
         body = await readFile(file);
       }
       response.writeHead(status, {
+        "cache-control": "no-cache",
         "content-type": TYPES[path.extname(file)] ?? "application/octet-stream",
       });
       response.end(body);

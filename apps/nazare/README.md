@@ -1,6 +1,6 @@
 # nazare.engineering (draft)
 
-A static file browser. `build.ts` turns `content/` into HTML in `dist/`, `public/router.js` keeps the address and the tree in step, and `public/motion.js` animates opening and closing.
+A static file browser. `build.ts` turns `content/` into HTML in `dist/`, `public/router.js` keeps the address and the tree in step, and `public/motion.js` animates opening and closing. `public/search.js` shows search results in the tree; `public/rank.js` finds them and is a prototype standing in for vector search.
 
 ```bash
 pnpm --filter nazare dev    # http://localhost:3001, rebuilds on page load
@@ -15,6 +15,7 @@ Folders and files expand inside one tree, and the address holds everything that 
 
 - `/software/kbs/` opens that entry and the folders around it.
 - `/?open=collabs,collabs/alkamind,CONTACT` lists any other combination.
+- `?q=shopify&result=2` adds a search and the result being shown.
 
 Opening and closing things updates the address and adds a history entry, so a copied link or a reload restores the same view. Each path is built as a static page that contains the whole tree, so paths work without the script; `open` needs it.
 
