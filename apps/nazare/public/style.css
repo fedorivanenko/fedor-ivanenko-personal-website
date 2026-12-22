@@ -1,0 +1,227 @@
+/*
+ * Everything sits on a character grid. Vertical space is counted in lines
+ * (--row), horizontal space in characters (ch), and all text is one size.
+ */
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#fafafa, #0c0c0c);
+  --panel: light-dark(#efefef, #161616);
+  --strong: light-dark(#0c0c0c, #fafafa); /* names, icons, headings, links */
+  --text: light-dark(#4a4a4a, #aeaeae);
+  --muted: light-dark(#666666, #8f8f8f); /* summaries, descriptions, labels */
+  --dim: light-dark(#8f8f8f, #6a6a6a); /* underlines */
+  --row: 1.25rem;
+  --indent: 4ch;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  box-sizing: content-box;
+  max-width: 80ch;
+  margin: 0;
+  padding: var(--row) 4ch calc(var(--row) * 3);
+  font: 0.875rem / var(--row) ui-monospace, monospace;
+  background: var(--page);
+  color: var(--text);
+}
+
+a {
+  color: var(--strong);
+  text-decoration-color: var(--dim);
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Tree */
+
+.listing,
+details > div > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.listing {
+  --depth: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 28ch 1fr auto;
+  gap: 0 2ch;
+  color: var(--muted);
+}
+
+.row:hover {
+  background: var(--panel);
+}
+
+summary.row {
+  cursor: pointer;
+}
+
+.entry {
+  display: flex;
+  gap: 1ch;
+  padding-left: calc(var(--depth) * var(--indent));
+  overflow-wrap: anywhere;
+  color: var(--strong);
+}
+
+.icon {
+  display: block;
+  flex: none;
+  width: 2ch;
+  height: var(--row);
+  fill: currentColor;
+}
+
+details[open]:not([data-closing]) > summary .closed,
+details:is(:not([open]), [data-closing]) > summary .opened {
+  display: none;
+}
+
+.description,
+.metadata dt {
+  color: var(--muted);
+}
+
+.summary:empty + .detail {
+  grid-column: 3;
+}
+
+.summary:empty,
+.detail:empty {
+  display: none;
+}
+
+/* Inside an open entry: blocks are separated by one empty line. */
+
+/* Keeps margins inside, so the height can be animated. */
+details > div {
+  display: flow-root;
+}
+
+.content,
+.metadata,
+.original {
+  margin: 0 0 var(--row);
+  padding-left: calc(var(--depth) * var(--indent));
+}
+
+details > div > :first-child:not(ul) {
+  margin-top: var(--row);
+}
+
+.metadata {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0 2ch;
+}
+
+.metadata div {
+  display: contents;
+}
+
+.metadata dd {
+  margin: 0;
+}
+
+/* Text */
+
+.intro {
+  margin-bottom: calc(var(--row) * 2);
+}
+
+.prose > * {
+  margin: 0 0 var(--row);
+}
+
+.prose > :last-child {
+  margin-bottom: 0;
+}
+
+.prose h1,
+.prose h2 {
+  color: var(--strong);
+  font-size: inherit;
+}
+
+.prose > * + h2 {
+  margin-top: calc(var(--row) * 2);
+}
+
+.prose ul {
+  padding-left: 2ch;
+  list-style: "- ";
+}
+
+.prose ol {
+  padding-left: 4ch;
+}
+
+/* A whole number of lines tall, so the text below stays on the grid. */
+.prose img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: calc(var(--row) * 16);
+  object-fit: cover;
+  object-position: top left;
+}
+
+pre,
+code {
+  font: inherit;
+}
+
+.prose > pre {
+  overflow-x: auto;
+}
+
+.prose > pre:not(.text) {
+  padding: var(--row) 2ch;
+  background: var(--panel);
+  color: var(--strong);
+}
+
+:not(pre) > code {
+  background: var(--panel);
+  color: var(--strong);
+}
+
+@media (max-width: 640px) {
+  body {
+    padding-inline: 2ch;
+  }
+
+  .prose img {
+    height: auto;
+  }
+
+  .row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .summary:empty + .detail {
+    grid-column: 2;
+  }
+
+  .summary:not(:empty) {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    padding-left: calc(var(--depth) * var(--indent) + 3ch);
+  }
+}
+
+/* Fingers need taller rows than a mouse pointer does. */
+@media (pointer: coarse) {
+  .row {
+    padding: calc(var(--row) / 2) 0;
+  }
+}

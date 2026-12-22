@@ -25,6 +25,7 @@ Open [http://localhost:3000](http://localhost:3000) after running `pnpm dev` to 
 - `apps/web/components/canvas/`: interactive homepage. `useCanvasTree` owns selection and folder expansion; `useCanvasViewport` owns pan, zoom, and fit. The tree, toolbar, and document windows render separately.
 - `apps/web/content/fedor/`: public canvas content. Add directories for folders and `.md` files for document cards; no registration needed. To sort siblings manually, add a `.order` file in their folder: one exact filename or directory name per line, top to bottom. Unlisted items follow alphabetically. Set card `title` and `subtitle` in YAML frontmatter at the top of a document (see `about.md`), or in a `.folder.yaml` inside a folder. Both fields are optional. Without metadata the title comes from the filename; the legacy opening `> summary` is still supported. The window renders CommonMark and GitHub-flavored Markdown (tables, task lists, strikethrough and autolinks). Raw HTML is disabled. Refresh in development; rebuild to publish.
 - `apps/web/components/layout/` and `apps/web/components/ui/`: shared site components.
+- `apps/nazare/`: draft of nazare.engineering, a static file browser. See its own README.
 - `packages/`: standalone libraries; keep their styling independent of the web app.
 
 ## Contact form
